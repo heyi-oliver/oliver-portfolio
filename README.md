@@ -1,6 +1,12 @@
 # Oliver Portfolio
 
-Static personal portfolio, deployed from GitHub to EdgeOne.
+Static personal portfolio, published with GitHub Pages and also deployed to EdgeOne.
+
+Public website: https://heyi-oliver.github.io/oliver-portfolio/
+
+## GitHub Pages
+
+Publish from the `main` branch, repository root (`/`). The `.nojekyll` file serves the static assets directly. All asset URLs are relative so the project subpath works without rebuilding.
 
 ## Deployment
 
