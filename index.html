@@ -438,6 +438,16 @@ footer{background:#000;color:#666;font:11px var(--mono);letter-spacing:.06em;pad
 .stream-start:disabled{cursor:wait;opacity:.65}
 .stream-start[hidden],.stream-status[hidden]{display:none}
 .stream-status{position:absolute;left:12px;right:12px;top:12px;padding:8px 12px;border-radius:8px;background:rgba(0,0,0,.75);color:#fff;font-size:13px;text-align:center;pointer-events:none}
+
+/* Preset comments follow featured-video playback without intercepting controls. */
+.danmaku-host{position:relative}
+.danmaku-layer{position:absolute;inset:8px 0 auto;height:52%;overflow:hidden;pointer-events:none;z-index:1}
+.danmaku-layer[hidden]{display:none}
+.danmaku-layer .dm{font-size:clamp(12px,2vw,15px);line-height:1.25;text-shadow:0 1px 3px #000,1px 0 2px #000;will-change:transform}
+.danmaku-toggle{display:inline-flex;align-items:center;min-height:36px;padding:5px 12px;margin:0 0 4px;border:1px solid var(--line);border-radius:999px;background:var(--paper,#fff);color:var(--blue);font:600 12px var(--sans,system-ui);cursor:pointer}
+.danmaku-toggle[aria-pressed="false"]{color:var(--muted)}
+.stream-start,.stream-status{z-index:2}
+@media(max-width:680px){.danmaku-toggle{min-height:44px}.danmaku-layer{height:57%}}
 </style>
 </head>
 <body>
@@ -924,10 +934,42 @@ function loadHlsLibrary(){
   });
   return hlsLibraryPromise;
 }
+function initTopstarDanmaku(video){
+  const frame=video.parentElement;frame.classList.add('danmaku-host');
+  const layer=document.createElement('div');layer.className='danmaku-layer';layer.setAttribute('aria-hidden','true');frame.append(layer);
+  const toggle=document.createElement('button');toggle.className='danmaku-toggle';toggle.type='button';toggle.textContent='弹幕：开';toggle.setAttribute('aria-pressed','true');toggle.setAttribute('aria-label','显示预设弹幕');toggle.title='预设弹幕，可随时关闭';
+  frame.insertAdjacentElement('afterend',toggle);
+  const words=['前方高能！！','顶流预定','这是什么神仙剧情','第 3 遍了','导演懂流量','600万的一员 +1','求续集','笑死 哈哈哈哈','剪辑好绝','从首页刷到的','已三连','这个转场！'];
+  const active=new Map(),listeners=[];
+  let enabled=true,running=false,disposed=false,timer=null,lane=0;
+  function on(type,fn){video.addEventListener(type,fn);listeners.push([type,fn])}
+  function spawn(){
+    if(disposed||!enabled||!running||video.paused||video.ended||video.seeking||video.readyState<3)return;
+    const span=document.createElement('span');span.className='dm';span.textContent=words[Math.random()*words.length|0];
+    span.style.top=(8+(lane++%4)*22)+'%';if(Math.random()<.25)span.style.color='#ffe14d';layer.append(span);
+    const distance=layer.clientWidth+span.offsetWidth+24,speed=layer.clientWidth<400?75:95;
+    const animation=span.animate([{transform:'translateX(0)'},{transform:`translateX(${-distance}px)`}],{duration:distance/speed*1000,easing:'linear'});
+    active.set(span,animation);animation.onfinish=()=>{active.delete(span);span.remove()};
+  }
+  function stop(){running=false;clearInterval(timer);timer=null;active.forEach(animation=>animation.pause())}
+  function clear(){active.forEach((animation,span)=>{animation.cancel();span.remove()});active.clear();lane=0}
+  function start(){
+    if(disposed||!enabled||video.paused||video.ended||video.seeking||video.readyState<3)return;
+    running=true;active.forEach(animation=>animation.play());
+    if(timer===null){if(!active.size)spawn();timer=setInterval(spawn,1100)}
+  }
+  on('playing',start);on('pause',stop);on('waiting',stop);on('error',()=>{stop();clear()});
+  on('seeking',()=>{stop();clear()});on('seeked',start);on('ended',()=>{stop();clear()});on('emptied',()=>{stop();clear()});
+  toggle.addEventListener('click',()=>{enabled=!enabled;toggle.textContent=enabled?'弹幕：开':'弹幕：关';toggle.setAttribute('aria-pressed',String(enabled));layer.hidden=!enabled;if(enabled)start();else{stop();clear()}});
+  return()=>{disposed=true;stop();clear();listeners.forEach(([type,fn])=>video.removeEventListener(type,fn));toggle.remove();layer.remove()};
+}
+
 function initFilms(el){
   countUp($('.count',el));
   let disposed=false;
   const cleanup=[];
+  const topstar=$('video[data-film="topstar"]',el);
+  if(topstar)cleanup.push(initTopstarDanmaku(topstar));
   $$('video',el).forEach(video=>{
     const frame=video.parentElement,button=$('.stream-start',frame),status=$('.stream-status',frame);
     let hls=null,ready=false,busy=false,attempt=0,resumeAt=0;
