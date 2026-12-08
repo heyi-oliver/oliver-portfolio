@@ -1,0 +1,113 @@
+{
+  "outputDirectory": ".",
+  "headers": [
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/assets/*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/assets/streams/topstar/*.m3u8",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.apple.mpegurl"
+        }
+      ]
+    },
+    {
+      "source": "/assets/streams/topstar/480/*.ts",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "video/mp2t"
+        }
+      ]
+    },
+    {
+      "source": "/assets/streams/topstar/720/*.ts",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "video/mp2t"
+        }
+      ]
+    },
+    {
+      "source": "/assets/streams/playdead/*.m3u8",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.apple.mpegurl"
+        }
+      ]
+    },
+    {
+      "source": "/assets/streams/playdead/480/*.ts",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "video/mp2t"
+        }
+      ]
+    },
+    {
+      "source": "/assets/streams/playdead/720/*.ts",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "video/mp2t"
+        }
+      ]
+    },
+    {
+      "source": "/assets/streams/world-equals-you/*.m3u8",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.apple.mpegurl"
+        }
+      ]
+    },
+    {
+      "source": "/assets/streams/world-equals-you/480/*.ts",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "video/mp2t"
+        }
+      ]
+    },
+    {
+      "source": "/assets/streams/world-equals-you/720/*.ts",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "video/mp2t"
+        }
+      ]
+    }
+  ]
+}
